@@ -27,9 +27,17 @@ export default function Home() {
   const loadFiles = async () => {
     setLoading(true);
     try {
+      const config = {
+        headers: {
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+          'Pragma': 'no-cache',
+          'Expires': '0'
+        }
+      };
+      
       const [sourceRes, destRes] = await Promise.all([
-        axios.get('/api/source/files'),
-        axios.get('/api/destination/files')
+        axios.get(`/api/source/files?t=${Date.now()}`, config),
+        axios.get(`/api/destination/files?t=${Date.now()}`, config)
       ]);
       
       setSourceFiles(sourceRes.data.files || []);
@@ -48,6 +56,10 @@ export default function Home() {
       await axios.post('/api/transfer/file', {
         fileId,
         fileName
+      }, {
+        headers: {
+          'Cache-Control': 'no-cache'
+        }
       });
       
       alert(`✓ ${fileName} transferido com sucesso!`);
@@ -73,7 +85,11 @@ export default function Home() {
     setTransferring(true);
     
     try {
-      const response = await axios.post('/api/transfer/all');
+      const response = await axios.post('/api/transfer/all', {}, {
+        headers: {
+          'Cache-Control': 'no-cache'
+        }
+      });
       const { summary } = response.data;
       alert(`Transferência concluída!\n✓ Sucessos: ${summary.success}\n✗ Erros: ${summary.errors}`);
       await loadFiles();
@@ -92,7 +108,10 @@ export default function Home() {
 
     try {
       await axios.delete('/api/blob/delete', {
-        data: { blobName }
+        data: { blobName },
+        headers: {
+          'Cache-Control': 'no-cache'
+        }
       });
       alert('Arquivo deletado com sucesso!');
       await loadFiles();

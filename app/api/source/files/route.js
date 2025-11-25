@@ -9,11 +9,17 @@ export async function GET(request) {
     const transferService = new TransferService();
     const files = await transferService.getSourceFiles(folderId);
 
-    return NextResponse.json({
+    const response = NextResponse.json({
       success: true,
       count: files.length,
       files,
     });
+    
+    response.headers.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+    response.headers.set('Pragma', 'no-cache');
+    response.headers.set('Expires', '0');
+    
+    return response;
   } catch (error) {
     console.error('Erro em /api/source/files:', error.message);
     return NextResponse.json(
